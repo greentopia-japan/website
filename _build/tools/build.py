@@ -101,8 +101,8 @@ PAGE_FIXES = {
     "index.html": [
         ("<p>Next workshop: [DATE TBD]. Hands-on hydroponics for families and curious growers. "
          "No experience needed — just show up and get your hands wet.</p>",
-         "<p>Saturday, December 12, 1:00–3:00 PM at Art Farm Ikejiri. Hands-on hydroponics for families and "
-         "curious growers. No experience needed — just show up and get your hands wet.</p>"),
+         "<p>Kale Special! Saturday, December 12, 1:00–3:00 PM at Art Farm Ikejiri. Harvest, taste, and learn "
+         "to grow kale hydroponically. Kids and complete beginners welcome.</p>"),
         ("<p>Summer 2026: Week-long STEM day camps for ages 6–14. Hydroponics, experiments, field trips, "
          "and fresh harvests every day. Spaces are limited.</p>",
          "<p>December 14–23: pick any days. Hydroponics, science, engineering, and creative making for ages 5 "
@@ -153,10 +153,10 @@ PAGE_FIXES = {
          "<p>Highlights from previous programs coming soon! More photos"),
         (re.compile(r'<a class="event-row" href="event-detail-sample.html">.*?</a>\s*'
                     r'<a class="event-row" href="summer-camps.html">.*?</a>', re.S),
-         '<a class="event-row" href="workshops.html"><div class="event-date"><strong>Dec 12</strong>'
+         '<a class="event-row" href="workshops.html#kale-workshop"><div class="event-date"><strong>Dec 12</strong>'
          '<span>Saturday</span></div><div class="event-summary"><span class="event-type">Workshop</span>'
-         '<h3>Family Hydroponics Workshop</h3><p>1:00–3:00 PM · Art Farm Ikejiri · Hands-on tower planting '
-         'for families. All ages welcome.</p></div><span class="event-arrow">→</span></a>\n'
+         '<h3>Winter Workshop: Kale Special!</h3><p>1:00–3:00 PM · Art Farm Ikejiri · Harvest, taste, and learn '
+         'to grow kale. Kids and beginners welcome. From ¥4,000.</p></div><span class="event-arrow">→</span></a>\n'
          '    <a class="event-row" href="summer-camps.html"><div class="event-date"><strong>Dec 14–23'
          '</strong><span>Pick any days</span></div><div class="event-summary"><span class="event-type">Camp'
          '</span><h3>Winter Discovery Camp 2026</h3><p>9:00–17:30 · J\'s International School, Motoazabu · '
@@ -203,8 +203,7 @@ PAGE_FIXES = {
     "workshops.html": [
         ('<p>Check our <a href="events.html">Events page</a> for the latest workshop schedule, or contact us '
          'to arrange a private workshop for your group.</p>',
-         '<p><strong>Family Hydroponics Workshop</strong> · Saturday, December 12, 1:00–3:00 PM · Art Farm '
-         'Ikejiri. <a href="contact.html?interest=workshops">Ask us to save you a spot</a>.</p>'
+         X.KALE_WORKSHOP +
          '<p>Want a private workshop for your school, company, or community group? Contact us to arrange one. '
          'New dates are also posted on our <a href="events.html">Events page</a> and Instagram.</p>'),
     ],
@@ -440,6 +439,9 @@ def main():
             dest.write_text(p.read_text(encoding="utf-8") + EXTRA_CSS + CAMPS_CSS + X.EXTRA_CSS, encoding="utf-8")
         else:
             shutil.copy2(p, dest)
+    docs = Path(__file__).resolve().parent.parent / "src" / "docs"
+    if docs.exists():
+        shutil.copytree(docs, OUT / "docs", dirs_exist_ok=True)
     if IMAGES.exists():  # fresh photo exports replace the published set; otherwise keep what's there
         if (OUT / "images").exists():
             shutil.rmtree(OUT / "images")

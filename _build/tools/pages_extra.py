@@ -5,6 +5,22 @@ Tower Varieties v2 and Autumn Recommendations flyers) and Customer Support.
 """
 SEEDLING_FORM = "https://forms.gle/aPXLKN9J2pFvpjF18"
 
+KALE_RESERVE = "https://artfarm.stores.jp/reserve/artfarm/4628032"
+KALE_WORKSHOP = f'''<div class="event-feature" id="kale-workshop">
+<img class="event-photo" src="images/kale-workshop.webp" alt="Kale growing on a hydroponic tower in a rooftop greenhouse" loading="lazy">
+<div class="event-body"><span class="event-type">Hands-on workshop · Saturday, December 12</span>
+<h3>Winter Workshop: Kale Special!</h3>
+<p>Kale, a nutrient-rich superfood, gets sweeter as the weather turns cold. Help us harvest it fresh from the hydroponic towers, learn how it reached Japan, and sample it in a variety of ways: microgreens, pesto, a tender baby kale salad, and smoothies. Then learn how to grow it yourself, hydroponically!</p>
+<p>Kids and complete beginners welcome. Come learn, cook, and taste with us!</p>
+<div class="event-detail-grid">
+<div><strong>When</strong><p>Saturday, December 12, 13:00–15:00</p></div>
+<div><strong>Where</strong><p>Art Farm Ikejiri, HOME/WORK VILLAGE rooftop, 2-4-5 Ikejiri, Setagaya City, Tokyo</p></div>
+<div><strong>Price</strong><p>¥4,000 · Members ¥3,000 · Kids 7–15: +¥1,000 · Ages 6 and under: free</p></div>
+</div>
+<p class="fine-print">30 spots · English with some Japanese support · Instructor: Richard Mayus, founder of Greentopia Japan</p>
+<div class="inline-actions"><a class="button cta-orange" href="{KALE_RESERVE}" target="_blank" rel="noopener">Reserve your spot</a><a class="button secondary" href="docs/2026-12-12-kale-workshop.pdf" target="_blank" rel="noopener">Download the flyer (PDF)</a></div>
+</div></div>'''
+
 SERVICE_AREA = (
     '<div class="area-box"><p><strong>Service area:</strong> Shinjuku, Shibuya, Minato, and Setagaya wards.</p>'
     '<p>We also visit parts of Shinagawa, Meguro, Chiyoda, Toshima, and Koto wards near our partner schools. '
@@ -167,4 +183,9 @@ EXTRA_CSS = """
 .sun{color:var(--orange)}.season-box{background:linear-gradient(135deg,#fff,var(--mint))}.content-section h3{color:var(--forest)}
 .support-card{display:flex;flex-direction:column;gap:6px}.support-card .button{margin-top:auto;align-self:flex-start}
 .footer-links a[href$="support.html"]{font-weight:700}
+[id]{scroll-margin-top:96px}
+.event-feature{display:grid;grid-template-columns:260px 1fr;gap:20px;margin:12px 0 18px;padding:18px;border:1px solid var(--green);border-radius:19px;background:var(--mint)}
+.event-photo{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:14px}.event-body h3{margin:6px 0;color:var(--forest)}
+.event-body p{color:var(--muted)}.event-body .event-detail-grid div{background:#fff}
+@media(max-width:900px){.event-feature{grid-template-columns:1fr}.event-photo{max-height:260px}}
 """

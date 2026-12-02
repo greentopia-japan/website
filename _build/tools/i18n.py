@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup, NavigableString, Comment, Doctype
 BLOCKS = ["title", "p", "h1", "h2", "h3", "h4", "li", "blockquote", "button", "option"]
 ATTRS = ["alt", "placeholder"]
 META = [("name", "description"), ("property", "og:title"), ("property", "og:description")]
-ROOT_FILES = ("styles.css", "script.js", "G_only.png", "greentopia_wordmark.png", "images/", "logos/")
+ROOT_FILES = ("styles.css", "script.js", "G_only.png", "greentopia_wordmark.png", "images/", "logos/", "docs/")
 SITE = "https://www.greentopia.jp"
 SKIP_PAGES = {"ja"}
 
