@@ -157,7 +157,7 @@ HERO_PLACEHOLDER</section>
 
 <section class="content-section"><span class="eyebrow">How can we help?</span><h2>Choose what you need</h2>
 <div class="card-grid support-grid">
-<a class="feature-card support-card" href="support/tower-first-aid.html"><span class="event-type">Troubleshooting</span><h3>Tower First Aid</h3><p>Step-by-step checks for wilting plants, lights, pumps, pests, and everyday care like harvesting and cleaning. Works on your phone, even offline.</p><span class="button primary">Open Tower First Aid</span></a>
+<a class="feature-card support-card" href="support/tower-first-aid.html"><span class="event-type">Troubleshooting</span><h3>Tower First Aid</h3><p>Step-by-step checks for home towers, and for schools, farms and sites with several towers: wilting plants, pumps, lights, pests, weather, damage and everyday care. Works on your phone, even offline.</p><span class="button primary">Open Tower First Aid</span></a>
 <a class="feature-card support-card" href="{SEEDLING_FORM}" target="_blank" rel="noopener"><span class="event-type">Seedlings</span><h3>Order seedlings</h3><p>¥200–300 per rockwool cube, which fills one planting port. Each cube usually holds 2–4 plants, depending on the variety.</p><span class="button primary">Open the order form</span></a>
 <a class="feature-card support-card" href="contact.html?interest=customer-support"><span class="event-type">Visits and supplies</span><h3>Book a visit or ask us</h3><p>Extra maintenance visit ¥3,500 · Tower deep cleaning ¥5,000 · Nutrients, pH buffers, and starter sets on request.</p><span class="button primary">Send a request</span></a>
 </div></section>
