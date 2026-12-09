@@ -246,45 +246,60 @@ function sendEmails_(o) {
 
   if (!customerEmail) return false;
   const ja = o.lang === 'ja';
+  const T = ja ? {
+    subject: '【Greentopia】苗のご注文を承りました（' + o.id + '）',
+    hello: o.name + ' 様',
+    thanks: 'Greentopiaの苗をご注文いただき、ありがとうございます。以下の内容で承りました。',
+    orderNo: '注文番号', received: '受付日時', item: '品目', qty: '数量', comments: 'コメント',
+    delivery: 'お届けについては、これまでどおり担当者よりご連絡いたします。',
+    reply: '内容の変更やご質問は、このメールにご返信ください。'
+  } : {
+    subject: 'Your Greentopia seedling order ' + o.id,
+    hello: 'Hi ' + o.name + ',',
+    thanks: 'Thank you for your seedling order. Here is what we received.',
+    orderNo: 'Order number', received: 'Received', item: 'Item', qty: 'Qty', comments: 'Your comments',
+    delivery: "We'll be in touch about delivery as usual.",
+    reply: 'To change anything or ask a question, just reply to this email.'
+  };
+  const nameOf = l => ja ? l.name_ja : l.name_en;
+
+  const plain = [
+    T.hello, '', T.thanks, '',
+    T.orderNo + ': ' + o.id,
+    T.received + ': ' + when, '',
+    o.lines.map(l => '  ' + nameOf(l) + ' × ' + l.qty).join('\n'), '',
+    o.note ? T.comments + ': ' + o.note + '\n' : '',
+    T.delivery, T.reply, '',
+    'Greentopia Japan', 'info@greentopia.jp · www.greentopia.jp'
+  ].join('\n');
+
+  const cell = 'padding:8px 0;border-bottom:1px solid #DBE2D6;';
+  const rows = o.lines.map(l =>
+    '<tr><td style="' + cell + '">' + esc_(nameOf(l)) + '</td>' +
+    '<td style="' + cell + 'text-align:right;white-space:nowrap;">× ' + l.qty + '</td></tr>').join('');
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14201A;max-width:560px;">' +
+    '<p>' + esc_(T.hello) + '</p>' +
+    '<p>' + esc_(T.thanks) + '</p>' +
+    '<p style="margin:18px 0 4px;"><strong>' + esc_(T.orderNo) + ':</strong> ' + esc_(o.id) + '<br>' +
+    '<strong>' + esc_(T.received) + ':</strong> ' + esc_(when) + '</p>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:8px 0 18px;">' +
+    '<tr><th align="left" style="' + cell + 'font-size:12px;color:#5C6B62;">' + esc_(T.item) + '</th>' +
+    '<th align="right" style="' + cell + 'font-size:12px;color:#5C6B62;">' + esc_(T.qty) + '</th></tr>' + rows + '</table>' +
+    (o.note ? '<p><strong>' + esc_(T.comments) + ':</strong> ' + esc_(o.note).replace(/\n/g, '<br>') + '</p>' : '') +
+    '<p>' + esc_(T.delivery) + '<br>' + esc_(T.reply) + '</p>' +
+    '<p style="margin-top:24px;color:#5C6B62;font-size:13px;">Greentopia Japan<br>' +
+    '<a href="mailto:info@greentopia.jp" style="color:#1E6B47;">info@greentopia.jp</a> · ' +
+    '<a href="https://www.greentopia.jp/" style="color:#1E6B47;">www.greentopia.jp</a></p>' +
+    '</div>';
+
   MailApp.sendEmail({
     to: customerEmail,
-    subject: ja ? '【Greentopia】苗のご注文を承りました（' + o.id + '）'
-                : 'Your Greentopia seedling order ' + o.id,
+    subject: T.subject,
     name: CONFIG.SENDER_NAME,
     replyTo: CONFIG.REPLY_TO,
-    body: ja ? [
-      o.name + ' 様',
-      '',
-      'Greentopiaの苗をご注文いただき、ありがとうございます。以下の内容で承りました。',
-      '',
-      '注文番号：' + o.id,
-      '受付日時：' + when,
-      '',
-      listJa,
-      '',
-      o.note ? 'コメント：' + o.note + '\n' : '',
-      'お届けについては、これまでどおり担当者よりご連絡いたします。',
-      '内容の変更やご質問は、このメールにご返信ください。',
-      '',
-      'Greentopia Japan',
-      'info@greentopia.jp · https://www.greentopia.jp'
-    ].join('\n') : [
-      'Hi ' + o.name + ',',
-      '',
-      'Thank you for your seedling order. Here is what we received:',
-      '',
-      'Order number: ' + o.id,
-      'Received: ' + when,
-      '',
-      listEn,
-      '',
-      o.note ? 'Your comments: ' + o.note + '\n' : '',
-      "We'll be in touch about delivery as usual.",
-      'To change anything or ask a question, just reply to this email.',
-      '',
-      'Greentopia Japan',
-      'info@greentopia.jp · https://www.greentopia.jp'
-    ].join('\n')
+    body: plain,
+    htmlBody: html
   });
   return true;
 }
@@ -348,6 +363,11 @@ function clean_(v, max) {
 // Stop customer text from being read as a spreadsheet formula when written to the Sheet.
 function cell_(s) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// Escape text for the HTML email.
+function esc_(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function isEmail_(s) {
