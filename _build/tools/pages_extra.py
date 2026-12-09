@@ -174,6 +174,7 @@ HERO_PLACEHOLDER</section>
 </main>'''
 
 EXTRA_CSS = """
+.site-header{background:#fff}
 .plan-trial{margin-top:16px;padding:18px;border:1px solid var(--green);border-radius:19px;background:var(--mint)}
 .plan-trial p{margin:8px 0 0;color:var(--muted)}.plan-head h3,.plan-card h3{margin:6px 0;color:var(--forest);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 .plan-step{margin:22px 0 10px;color:var(--forest)}.plan-featured{border:2px solid var(--green)}

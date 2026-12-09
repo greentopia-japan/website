@@ -404,6 +404,12 @@ def site_wide(s, fname):
     s = s.replace('href="summer-camps.html"', 'href="camps.html"')
     s = s.replace("Workshop and summer camp pricing varies", "Workshop and camp pricing varies")
     s = s.replace("summer camps, and workshops", "seasonal camps, and workshops")
+    # The old seedling Google Form is replaced by the live order page
+    old_form = "https://forms.gle/aPXLKN9J2pFvpjF18"
+    s = s.replace(f'href="{old_form}" rel="noopener" target="_blank"', f'href="{X.SEEDLING_FORM}"')
+    s = s.replace(f'href="{old_form}"', f'href="{X.SEEDLING_FORM}"')
+    for old in ("Order seedlings through our existing Google Form.", "Order seedlings through our Google Form."):
+        s = s.replace(old, "Choose from this week's live stock and send your order online.")
     page = fname[:-5]
     if page in CTA_INTEREST:
         topic = CTA_INTEREST[page]
