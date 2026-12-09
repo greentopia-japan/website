@@ -5,7 +5,7 @@ Tower Varieties v2 and Autumn Recommendations flyers) and Customer Support.
 """
 SEEDLING_FORM = "support/seedlings.html"
 # Web app URL of the Apps Script in the "Seedling Orders" Sheet (info@greentopia.jp)
-SEEDLING_ENDPOINT = ""
+SEEDLING_ENDPOINT = "https://script.google.com/macros/s/AKfycbwKe7ZUmDtJ8tAgYLHZTivaX6Z9fYIhSr2IhzTTty26gqnI_BT0UJcAMTQ2rYuflSzH/exec"
 
 KALE_RESERVE = "https://artfarm.stores.jp/reserve/artfarm/4628032"
 KALE_WORKSHOP = f'''<div class="event-feature" id="kale-workshop">
