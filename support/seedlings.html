@@ -90,6 +90,11 @@ textarea.t{min-height:96px; resize:vertical}
 .choice{display:flex; gap:10px; flex-wrap:wrap}
 .choice label{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:999px; padding:9px 16px; cursor:pointer; font-weight:500}
 .choice input{accent-color:var(--accent); width:18px; height:18px; margin:0}
+.suggest{margin-top:10px; padding:12px 14px; border-radius:10px; background:var(--warn-soft); border:1px solid var(--warn-line); font-size:.93rem}
+.suggest b{word-break:break-all}
+.suggest .acts{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.suggest button{font:inherit; font-size:.88rem; font-weight:700; border-radius:999px; padding:8px 14px; cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:var(--on-accent)}
+.suggest button.plain{background:transparent; color:var(--accent)}
 .summary{margin:10px 0 0; padding:0; list-style:none; font-size:.93rem}
 .summary li{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed var(--line)}
 .summary li b{font-variant-numeric:tabular-nums}
@@ -153,9 +158,15 @@ textarea.t{min-height:96px; resize:vertical}
       <label class="f" for="f-name"><span data-t="name"></span> <span class="req" data-t="required"></span></label>
       <input class="t" id="f-name" name="name" autocomplete="name" maxlength="100" required>
 
-      <label class="f" for="f-contact"><span data-t="contact"></span> <span class="req" data-t="required"></span></label>
-      <input class="t" id="f-contact" name="contact" autocomplete="email" maxlength="200" required>
-      <p class="hint" data-t="contactHint"></p>
+      <label class="f" id="l-via" data-t="confirmBy"></label>
+      <div class="choice" role="radiogroup" aria-labelledby="l-via">
+        <label><input type="radio" name="via" value="email" checked> <span data-t="byEmail"></span></label>
+        <label><input type="radio" name="via" value="line"> <span data-t="byLine"></span></label>
+      </div>
+      <label class="f" for="f-contact"><span id="contact-label"></span> <span class="req" data-t="required"></span></label>
+      <input class="t" id="f-contact" name="contact" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required>
+      <div class="suggest" id="f-suggest" hidden aria-live="polite"></div>
+      <p class="hint" id="contact-hint"></p>
 
       <label class="f" data-t="changed" id="l-changed"></label>
       <div class="choice" role="radiogroup" aria-labelledby="l-changed">
@@ -204,7 +215,14 @@ const S = {
       legend:"* Indoor only this season. It won't grow outdoors in Tokyo's winter cold.",
       yourOrder:"Your order", nothing:"Nothing chosen yet. Use the + buttons above.", required:"required",
       name:"Your name", contact:"Email or LINE ID",
-      contactHint:"We'll confirm your order here. With an email address, you'll also get a copy right away.",
+      confirmBy:"How should we confirm your order?", byEmail:"Email", byLine:"LINE",
+      emailLabel:"Email address", lineLabel:"LINE ID",
+      emailHint:"We'll email your order confirmation right away.",
+      lineHint:"We'll confirm your order on LINE. No email is sent.",
+      badEmail:"Please check your email address. It should look like name@example.com.",
+      needLine:"Please add your LINE ID.",
+      didYouMean:"Did you mean", useIt:"Yes, use this", keepIt:"No, it's correct",
+      checkSuggest:"Please check the suggestion under your email address.",
       changed:"Anything changed at your site?", no:"No", yes:"Yes", changedPh:"Tell us what changed",
       comments:"Comments", send:"Send my order", sending:"Sending…",
       review:"Review and send", count:n=>n+(n===1?" item chosen":" items chosen"),
@@ -225,7 +243,14 @@ const S = {
       legend:"＊今の時期は室内専用（冬の東京では屋外で育ちません）。",
       yourOrder:"ご注文内容", nothing:"まだ選ばれていません。上の＋ボタンで数量を選んでください。", required:"必須",
       name:"お名前", contact:"メールアドレスまたはLINE ID",
-      contactHint:"ご注文の確認はこちらにご連絡します。メールアドレスの場合は、確認メールがすぐに届きます。",
+      confirmBy:"ご注文の確認方法", byEmail:"メール", byLine:"LINE",
+      emailLabel:"メールアドレス", lineLabel:"LINE ID",
+      emailHint:"ご注文の確認メールをすぐにお送りします。",
+      lineHint:"LINEでご注文を確認します。メールは送信されません。",
+      badEmail:"メールアドレスをご確認ください（例：name@example.com）。",
+      needLine:"LINE IDをご記入ください。",
+      didYouMean:"もしかして", useIt:"はい、修正する", keepIt:"いいえ、このままで",
+      checkSuggest:"メールアドレスの下の候補をご確認ください。",
       changed:"設置場所に変わった点はありますか？", no:"いいえ", yes:"はい", changedPh:"変わった点をお書きください",
       comments:"コメント", send:"注文を送信する", sending:"送信中…",
       review:"内容を確認して送信", count:n=>n+"点選択中",
@@ -334,7 +359,65 @@ function renderDone(){
   $("done-summary").innerHTML = lastOrder.lines.map(l => "<li><span>"+esc(nameOf(byId[l.id]))+"</span><b>× "+l.qty+"</b></li>").join("");
 }
 
-function renderAll(){ renderCatalog(); renderSummary(); renderChanged(); renderDone(); if(!$("load-error").hidden) showLoadError(); }
+/* ---- contact: email or LINE, with format and typo checks ---- */
+const KNOWN_DOMAINS = ["gmail.com","googlemail.com","yahoo.co.jp","yahoo.com","yahoo.co.uk","ymail.com",
+  "hotmail.com","hotmail.co.jp","hotmail.co.uk","outlook.com","outlook.jp","live.com","live.jp","msn.com",
+  "icloud.com","me.com","mac.com","aol.com","protonmail.com","proton.me",
+  "docomo.ne.jp","ezweb.ne.jp","au.com","softbank.ne.jp","i.softbank.jp","ymobile.ne.jp",
+  "nifty.com","ocn.ne.jp","biglobe.ne.jp","so-net.ne.jp","plala.or.jp","ybb.ne.jp"];
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+let keepAsTyped = "";
+const via = () => (document.querySelector('input[name="via"]:checked')||{}).value || "email";
+const toHalf = v => String(v).replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/　/g, " ").trim();
+function editDist(a, b){
+  const d = Array.from({length:a.length+1}, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++){
+    const c = a[i-1] === b[j-1] ? 0 : 1;
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + c);
+    if(i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function suggestEmail(v){
+  const at = v.lastIndexOf("@"); if(at < 1) return null;
+  const user = v.slice(0, at), dom = v.slice(at + 1).toLowerCase();
+  let fixed = dom.replace(/\.(con|cmo|ocm|comm|coom|vom|xom)$/, ".com").replace(/\.(jpp|pj)$/, ".jp").replace(/\.\.+/g, ".");
+  if(KNOWN_DOMAINS.indexOf(fixed) < 0){
+    let best = null, bd = 9;
+    KNOWN_DOMAINS.forEach(k => { const x = editDist(fixed, k); if(x < bd){ bd = x; best = k; } });
+    if(best && bd > 0 && bd <= (fixed.length >= 9 ? 2 : 1)) fixed = best;
+  }
+  return fixed !== dom ? user + "@" + fixed : null;
+}
+function updateVia(){
+  const isEmail = via() === "email", f = $("f-contact");
+  $("contact-label").textContent = isEmail ? S[lang].emailLabel : S[lang].lineLabel;
+  $("contact-hint").textContent = isEmail ? S[lang].emailHint : S[lang].lineHint;
+  f.type = isEmail ? "email" : "text";
+  f.inputMode = isEmail ? "email" : "text";
+  f.autocomplete = isEmail ? "email" : "off";
+  if(!isEmail) $("f-suggest").hidden = true; else showSuggest();
+}
+function showSuggest(){
+  const box = $("f-suggest");
+  if(via() !== "email"){ box.hidden = true; return false; }
+  const v = toHalf($("f-contact").value);
+  const sug = EMAIL_RE.test(v) ? suggestEmail(v) : null;
+  if(!sug || keepAsTyped === v){ box.hidden = true; return false; }
+  box.innerHTML = esc(S[lang].didYouMean) + " <b>" + esc(sug) + "</b>" + (lang === "ja" ? "" : "?")
+    + '<div class="acts"><button type="button" id="sug-use">' + esc(S[lang].useIt) + '</button>'
+    + '<button type="button" class="plain" id="sug-keep">' + esc(S[lang].keepIt) + '</button></div>';
+  box.hidden = false;
+  $("sug-use").onclick = () => { $("f-contact").value = sug; box.hidden = true; $("send-error").hidden = true; };
+  $("sug-keep").onclick = () => { keepAsTyped = v; box.hidden = true; $("send-error").hidden = true; };
+  return true;
+}
+document.querySelectorAll('input[name="via"]').forEach(r => r.onchange = updateVia);
+$("f-contact").addEventListener("blur", showSuggest);
+$("f-contact").addEventListener("input", () => { $("f-suggest").hidden = true; $("send-error").hidden = true; });
+
+function renderAll(){ renderCatalog(); renderSummary(); renderChanged(); renderDone(); updateVia(); if(!$("load-error").hidden) showLoadError(); }
 
 function showLoadError(){
   const b = $("load-error"); b.innerHTML = S[lang].loadFail; b.hidden = false;
@@ -377,10 +460,19 @@ $("form").onsubmit = async e => {
   e.preventDefault();
   $("send-error").hidden = true;
   const list = chosen();
-  const name = $("f-name").value.trim(), contact = $("f-contact").value.trim();
+  const name = $("f-name").value.trim();
+  let contact = toHalf($("f-contact").value);
   if(!list.length) return fail(S[lang].needItems);
   if(!name){ $("f-name").focus(); return fail(S[lang].needName); }
-  if(!contact){ $("f-contact").focus(); return fail(S[lang].needContact); }
+  if(via() === "email"){
+    if(!EMAIL_RE.test(contact)){ $("f-contact").focus(); return fail(S[lang].badEmail); }
+    $("f-contact").value = contact;
+    if(showSuggest()){ $("f-suggest").scrollIntoView({behavior:"smooth", block:"center"}); return fail(S[lang].checkSuggest); }
+  } else {
+    contact = contact.replace(/^line\s*(id)?\s*[:：]?\s*/i, "");
+    if(!contact){ $("f-contact").focus(); return fail(S[lang].needLine); }
+    contact = "LINE: " + contact;
+  }
   const sc = (document.querySelector('input[name="site_changed"]:checked')||{}).value || "";
   const payload = {
     name, contact, lang,
