@@ -114,7 +114,7 @@ def relink(soup, page_name):
     for el in soup.find_all(href=True) + soup.find_all(src=True):
         attr = "href" if el.has_attr("href") else "src"
         v = el[attr]
-        if v.startswith("support/tower-first-aid.html"):
+        if v.startswith(("support/tower-first-aid.html", "support/seedlings.html")):
             el[attr] = "../" + v + "?lang=ja"
         elif v.startswith(ROOT_FILES):
             el[attr] = "../" + v

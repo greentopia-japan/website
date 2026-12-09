@@ -474,6 +474,10 @@ def main():
     kb = troubleshooter.build(Path(__file__).resolve().parent.parent / "src" / "troubleshooter.html",
                               OUT / "support" / "tower-first-aid.html") // 1024
     print(f"Tower First Aid: {kb} KB")
+    src_seed = Path(__file__).resolve().parent.parent / "src" / "seedlings" / "seedlings.html"
+    (OUT / "support" / "seedlings.html").write_text(
+        src_seed.read_text(encoding="utf-8").replace("__SEEDLING_ENDPOINT__", X.SEEDLING_ENDPOINT), encoding="utf-8")
+    print("Seedling orders: " + ("live endpoint set" if X.SEEDLING_ENDPOINT else "NO ENDPOINT YET"))
     tpl = pages["index.html"]
     (OUT / "thanks.html").write_text(simple_page(
         tpl, "Thank you", "Thanks — we got your message.",

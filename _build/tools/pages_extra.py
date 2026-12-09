@@ -3,7 +3,9 @@
 Home Towers (lease plans from the Tower Lease Options flyer), What You Can Grow (from the
 Tower Varieties v2 and Autumn Recommendations flyers) and Customer Support.
 """
-SEEDLING_FORM = "https://forms.gle/aPXLKN9J2pFvpjF18"
+SEEDLING_FORM = "support/seedlings.html"
+# Web app URL of the Apps Script in the "Seedling Orders" Sheet (info@greentopia.jp)
+SEEDLING_ENDPOINT = ""
 
 KALE_RESERVE = "https://artfarm.stores.jp/reserve/artfarm/4628032"
 KALE_WORKSHOP = f'''<div class="event-feature" id="kale-workshop">
@@ -64,7 +66,7 @@ HERO_PLACEHOLDER</section>
 <section class="content-section"><span class="eyebrow">Get started</span><h2>Next steps</h2>
 <div class="card-grid">
 <a class="feature-card" href="contact.html?interest=home-tower"><h3>Start a trial</h3><p>Tell us about your space and we’ll recommend the right tower.</p></a>
-<a class="feature-card" href="{SEEDLING_FORM}" target="_blank" rel="noopener"><h3>Order seedlings</h3><p>Order seedlings through our Google Form.</p></a>
+<a class="feature-card" href="{SEEDLING_FORM}"><h3>Order seedlings</h3><p>Choose from this week's live stock and send your order online.</p></a>
 <a class="feature-card" href="support.html"><h3>Already a customer?</h3><p>Troubleshooting, seedling orders, and visit requests.</p></a>
 </div></section>
 </main>'''
@@ -158,7 +160,7 @@ HERO_PLACEHOLDER</section>
 <section class="content-section"><span class="eyebrow">How can we help?</span><h2>Choose what you need</h2>
 <div class="card-grid support-grid">
 <a class="feature-card support-card" href="support/tower-first-aid.html"><span class="event-type">Troubleshooting</span><h3>Tower First Aid</h3><p>Step-by-step checks for home towers, and for schools, farms and sites with several towers: wilting plants, pumps, lights, pests, weather, damage and everyday care. Works on your phone, even offline.</p><span class="button primary">Open Tower First Aid</span></a>
-<a class="feature-card support-card" href="{SEEDLING_FORM}" target="_blank" rel="noopener"><span class="event-type">Seedlings</span><h3>Order seedlings</h3><p>¥200–300 per rockwool cube, which fills one planting port. Each cube usually holds 2–4 plants, depending on the variety.</p><span class="button primary">Open the order form</span></a>
+<a class="feature-card support-card" href="{SEEDLING_FORM}"><span class="event-type">Seedlings</span><h3>Order seedlings</h3><p>¥200–300 per rockwool cube, which fills one planting port. Each cube usually holds 2–4 plants, depending on the variety.</p><span class="button primary">Open the order form</span></a>
 <a class="feature-card support-card" href="contact.html?interest=customer-support"><span class="event-type">Visits and supplies</span><h3>Book a visit or ask us</h3><p>Extra maintenance visit ¥3,500 · Tower deep cleaning ¥5,000 · Nutrients, pH buffers, and starter sets on request.</p><span class="button primary">Send a request</span></a>
 </div></section>
 

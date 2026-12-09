@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Order seedlings · Greentopia</title>
+<link rel="icon" type="image/png" href="../G_only.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zilla+Slab:wght@600;700&display=swap">
+<style>
+:root{
+  --paper:#F5F7F2; --surface:#FFFFFF; --surface-2:#EBEFE6;
+  --ink:#14201A; --muted:#5C6B62; --line:#DBE2D6;
+  --accent:#1E6B47; --accent-soft:#E2EFE7; --accent-ink:#115334; --on-accent:#FFFFFF;
+  --warn:#9C5300; --warn-soft:#FAEDDA; --warn-line:#E7C99B;
+  --danger:#A33226; --danger-soft:#F9E6E3; --danger-line:#E6B7B0;
+  --shadow:0 1px 2px rgba(20,32,26,.05), 0 10px 26px rgba(20,32,26,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0E1411; --surface:#172019; --surface-2:#212B24;
+    --ink:#E7EFE8; --muted:#9BAAA0; --line:#2C362E;
+    --accent:#52BE87; --accent-soft:#16301F; --accent-ink:#8FDCB2; --on-accent:#0E1411;
+    --warn:#E3A459; --warn-soft:#2C2317; --warn-line:#4A3A20;
+    --danger:#E9867A; --danger-soft:#31201D; --danger-line:#4E2E29;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans JP", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  font-size:16px; line-height:1.62; -webkit-text-size-adjust:100%}
+h1,h2,.brand-name{font-family:"Zilla Slab","Noto Sans JP",Georgia,serif; text-wrap:balance}
+[hidden]{display:none !important}
+.card[id]{scroll-margin-top:76px}
+
+.topbar{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+.topbar-in{max-width:620px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px}
+.brand{display:flex; align-items:center; gap:9px; min-width:0; color:inherit; text-decoration:none}
+.brand-name{font-weight:700; font-size:15px; letter-spacing:.01em; white-space:nowrap}
+.brand-sub{font-size:11px; color:var(--muted); letter-spacing:.09em; text-transform:uppercase; white-space:nowrap}
+.spacer{flex:1 1 auto}
+.langtoggle{display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface)}
+.langtoggle button{font:inherit; font-size:12px; font-weight:600; padding:6px 11px; border:0; cursor:pointer; background:transparent; color:var(--muted); line-height:1.3}
+.langtoggle button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+
+.wrap{max-width:620px; margin:0 auto; padding:20px 16px 110px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 20px; margin-bottom:16px}
+.eyebrow{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:8px}
+.card h1{font-size:1.42rem; line-height:1.28; margin:0 0 12px}
+.card h2{font-size:1.12rem; line-height:1.3; margin:0 0 4px}
+.lede{color:var(--muted); font-size:.95rem; margin:0}
+
+.banner{display:flex; gap:11px; align-items:flex-start; border-radius:10px; padding:12px 14px; margin:0 0 16px; font-size:.93rem; line-height:1.55}
+.banner.warn{background:var(--warn-soft); border:1px solid var(--warn-line)}
+.banner.stop{background:var(--danger-soft); border:1px solid var(--danger-line)}
+.banner.good{background:var(--accent-soft); border:1px solid var(--line)}
+#changed, #load-error, #send-error{display:block}
+.banner ul{margin:6px 0 0; padding-left:18px}
+.banner a{color:inherit; font-weight:700}
+
+.cat{margin-top:6px}
+.cat + .cat{margin-top:22px}
+.item{display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line)}
+.cat h2 + .item{border-top:0}
+.item .nm{flex:1 1 auto; min-width:0}
+.item .main{font-weight:600; line-height:1.35}
+.item .alt{font-size:.8rem; color:var(--muted); line-height:1.35}
+.item .avail{font-size:.8rem; color:var(--accent-ink); font-weight:600; margin-top:2px}
+.item.out .main, .item.out .alt{color:var(--muted)}
+.item.out .avail{color:var(--muted)}
+.star{color:var(--warn); font-weight:700; margin-left:2px}
+.stepper{flex:0 0 auto; display:flex; align-items:center; border:1px solid var(--line); border-radius:999px; background:var(--surface)}
+.stepper button{font:inherit; font-size:1.25rem; font-weight:600; width:44px; height:44px; border:0; background:transparent; color:var(--accent); cursor:pointer; border-radius:999px}
+.stepper button:disabled{color:var(--line); cursor:default}
+.stepper output{min-width:30px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums}
+.item.picked .stepper{border-color:var(--accent); background:var(--accent-soft)}
+.soldout{flex:0 0 auto; font-size:.78rem; font-weight:700; color:var(--muted); background:var(--surface-2); border-radius:999px; padding:6px 12px}
+.legend{font-size:.85rem; color:var(--muted); margin:18px 0 0}
+
+label.f{display:block; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:18px 0 6px}
+label.f .req{color:var(--danger); letter-spacing:0; text-transform:none; font-weight:600}
+input.t, textarea.t{width:100%; font:inherit; font-size:1rem; padding:12px 13px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+textarea.t{min-height:96px; resize:vertical}
+.hint{font-size:.83rem; color:var(--muted); margin:6px 0 0}
+.choice{display:flex; gap:10px; flex-wrap:wrap}
+.choice label{display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:999px; padding:9px 16px; cursor:pointer; font-weight:500}
+.choice input{accent-color:var(--accent); width:18px; height:18px; margin:0}
+.summary{margin:10px 0 0; padding:0; list-style:none; font-size:.93rem}
+.summary li{display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed var(--line)}
+.summary li b{font-variant-numeric:tabular-nums}
+.empty{color:var(--muted); font-size:.93rem; margin:8px 0 0}
+.btn{font:inherit; font-size:1rem; font-weight:700; width:100%; min-height:54px; margin-top:22px; border-radius:12px; border:1px solid var(--accent); background:var(--accent); color:var(--on-accent); cursor:pointer}
+.btn:disabled{opacity:.55; cursor:default}
+.btn.ghost{background:transparent; color:var(--accent)}
+.trap{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px}
+
+.bar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -6px 20px rgba(20,32,26,.08); padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar-in{max-width:620px; margin:0 auto; display:flex; align-items:center; gap:12px}
+.bar .count{flex:1 1 auto; font-weight:600}
+.bar button{font:inherit; font-weight:700; border:0; border-radius:999px; padding:12px 20px; background:var(--accent); color:var(--on-accent); cursor:pointer}
+.foot{margin-top:26px; text-align:center; font-size:.78rem; color:var(--muted)}
+.foot a{color:var(--muted)}
+.spin{display:inline-block; width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:sp 1s linear infinite; vertical-align:-3px; margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" id="brandlink" href="../support.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20 4C10 4 4.5 8.5 4.5 15.5c0 1.6.4 3 1.1 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:var(--accent)"/>
+        <path d="M20 4c0 9-5.5 13.5-12.5 13.5-.8 0-1.6-.1-2.3-.3C6.5 10.5 12 6 20 4Z" fill="currentColor" style="color:var(--accent)" opacity=".9"/>
+      </svg>
+      <span><span class="brand-name">Greentopia</span><br><span class="brand-sub" data-t="sub"></span></span>
+    </a>
+    <span class="spacer"></span>
+    <span class="langtoggle" role="group" aria-label="Language">
+      <button type="button" id="lang-en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-ja" aria-pressed="false">日本語</button>
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-order">
+    <div class="card">
+      <div class="eyebrow" data-t="eyebrow"></div>
+      <h1 data-t="title"></h1>
+      <p class="lede" data-t="lede"></p>
+    </div>
+
+    <div class="card" id="catalog-card">
+      <div id="loading"><span class="spin"></span><span data-t="loading"></span></div>
+      <div id="load-error" class="banner stop" hidden></div>
+      <div id="changed" class="banner warn" hidden></div>
+      <div id="catalog"></div>
+      <p class="legend" id="legend" hidden></p>
+    </div>
+
+    <form class="card" id="form" novalidate hidden>
+      <h2 data-t="yourOrder"></h2>
+      <ul class="summary" id="summary"></ul>
+      <p class="empty" id="summary-empty" data-t="nothing"></p>
+
+      <label class="f" for="f-name"><span data-t="name"></span> <span class="req" data-t="required"></span></label>
+      <input class="t" id="f-name" name="name" autocomplete="name" maxlength="100" required>
+
+      <label class="f" for="f-contact"><span data-t="contact"></span> <span class="req" data-t="required"></span></label>
+      <input class="t" id="f-contact" name="contact" autocomplete="email" maxlength="200" required>
+      <p class="hint" data-t="contactHint"></p>
+
+      <label class="f" data-t="changed" id="l-changed"></label>
+      <div class="choice" role="radiogroup" aria-labelledby="l-changed">
+        <label><input type="radio" name="site_changed" value="no"> <span data-t="no"></span></label>
+        <label><input type="radio" name="site_changed" value="yes"> <span data-t="yes"></span></label>
+      </div>
+      <textarea class="t" id="f-site" name="site_change_details" maxlength="1000" hidden style="margin-top:10px"></textarea>
+
+      <label class="f" for="f-note" data-t="comments"></label>
+      <textarea class="t" id="f-note" name="note" maxlength="2000"></textarea>
+
+      <div class="trap" aria-hidden="true"><label>Website <input name="website" id="f-website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div id="send-error" class="banner stop" hidden style="margin-top:18px"></div>
+      <button class="btn" id="send" type="submit" data-t="send"></button>
+    </form>
+  </section>
+
+  <section id="view-done" hidden>
+    <div class="card">
+      <div class="banner good" data-t="thanksBanner"></div>
+      <div class="eyebrow" data-t="orderNo"></div>
+      <h1 id="done-id"></h1>
+      <p class="lede" id="done-text"></p>
+      <ul class="summary" id="done-summary"></ul>
+      <button class="btn ghost" id="again" type="button" data-t="again"></button>
+    </div>
+  </section>
+
+  <div class="foot"><a href="mailto:info@greentopia.jp">info@greentopia.jp</a> · Greentopia Japan</div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in"><span class="count" id="bar-count"></span><button type="button" id="bar-go" data-t="review"></button></div>
+</div>
+
+<script>
+/* Live stock and orders come from the Google Apps Script web app inside the "Seedling Orders" Sheet. */
+const ENDPOINT = "";
+const EMAIL = "info@greentopia.jp";
+
+const S = {
+  en:{sub:"Seedling orders", eyebrow:"For Greentopia customers", title:"Order seedlings",
+      lede:"Choose from what's ready this week. The numbers are live, so what you see is what we have. We'll confirm your order, and delivery is arranged with you as usual.",
+      loading:"Checking this week's stock…", available:n=>n+" available", soldOut:"Sold out",
+      legend:"* Indoor only this season. It won't grow outdoors in Tokyo's winter cold.",
+      yourOrder:"Your order", nothing:"Nothing chosen yet. Use the + buttons above.", required:"required",
+      name:"Your name", contact:"Email or LINE ID",
+      contactHint:"We'll confirm your order here. With an email address, you'll also get a copy right away.",
+      changed:"Anything changed at your site?", no:"No", yes:"Yes", changedPh:"Tell us what changed",
+      comments:"Comments", send:"Send my order", sending:"Sending…",
+      review:"Review and send", count:n=>n+(n===1?" item chosen":" items chosen"),
+      needItems:"Choose at least one item first.", needName:"Please add your name.", needContact:"Please add an email address or LINE ID.",
+      loadFail:'We couldn\'t load the stock list. Check your connection and <a href="#" id="retry">try again</a>, or email <a href="mailto:'+EMAIL+'">'+EMAIL+'</a>.',
+      sendFail:'Your order didn\'t go through. Check your connection and try again, or email <a href="mailto:'+EMAIL+'">'+EMAIL+'</a>.',
+      busy:"Lots of orders at once. Please try again in a moment.",
+      changedHead:"Someone ordered just before you, so we've updated your order:",
+      changedLine:(nm,req,av)=> av>0 ? nm+": only "+av+" left (you chose "+req+")" : nm+": now sold out",
+      changedTail:"Check the list and send again.",
+      thanksBanner:"Thank you! We've received your order.", orderNo:"Order number",
+      doneEmail:"A confirmation is on its way to your email. We'll be in touch about delivery as usual.",
+      doneOther:"We'll confirm by LINE or the contact you gave, and arrange delivery as usual.",
+      again:"Place another order"},
+  ja:{sub:"苗のご注文", eyebrow:"Greentopiaのお客様へ", title:"苗のご注文",
+      lede:"今週ご用意できる苗からお選びください。在庫数はリアルタイムで表示しています。ご注文内容を確認のうえご連絡し、お届けはこれまでどおり調整いたします。",
+      loading:"今週の在庫を確認しています…", available:n=>"残り"+n, soldOut:"完売",
+      legend:"＊今の時期は室内専用（冬の東京では屋外で育ちません）。",
+      yourOrder:"ご注文内容", nothing:"まだ選ばれていません。上の＋ボタンで数量を選んでください。", required:"必須",
+      name:"お名前", contact:"メールアドレスまたはLINE ID",
+      contactHint:"ご注文の確認はこちらにご連絡します。メールアドレスの場合は、確認メールがすぐに届きます。",
+      changed:"設置場所に変わった点はありますか？", no:"いいえ", yes:"はい", changedPh:"変わった点をお書きください",
+      comments:"コメント", send:"注文を送信する", sending:"送信中…",
+      review:"内容を確認して送信", count:n=>n+"点選択中",
+      needItems:"商品を1つ以上お選びください。", needName:"お名前をご記入ください。", needContact:"メールアドレスまたはLINE IDをご記入ください。",
+      loadFail:'在庫を読み込めませんでした。通信状況をご確認のうえ<a href="#" id="retry">再読み込み</a>するか、<a href="mailto:'+EMAIL+'">'+EMAIL+'</a> までご連絡ください。',
+      sendFail:'ご注文を送信できませんでした。通信状況をご確認のうえもう一度お試しいただくか、<a href="mailto:'+EMAIL+'">'+EMAIL+'</a> までご連絡ください。',
+      busy:"ただいま注文が集中しています。少し時間をおいて再度お試しください。",
+      changedHead:"直前に他のご注文があったため、内容を調整しました：",
+      changedLine:(nm,req,av)=> av>0 ? nm+"：残り"+av+"（選択数 "+req+"）" : nm+"：完売しました",
+      changedTail:"内容をご確認のうえ、もう一度送信してください。",
+      thanksBanner:"ありがとうございます。ご注文を承りました。", orderNo:"注文番号",
+      doneEmail:"確認メールをお送りしました。お届けについては、これまでどおりご連絡いたします。",
+      doneOther:"ご記入の連絡先（LINEなど）にてご注文を確認し、お届けはこれまでどおり調整いたします。",
+      again:"続けて注文する"}
+};
+
+let lang = "en", items = [], qty = {}, lastOrder = null, changedNote = null;
+try{
+  const q = new URLSearchParams(location.search).get("lang");
+  const s = (q==="ja"||q==="en") ? q : localStorage.getItem("gt_lang");
+  if(s==="ja"||s==="en") lang = s;
+}catch(e){}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nameOf = it => lang==="ja" ? (it.name_ja||it.name_en) : (it.name_en||it.name_ja);
+const altOf  = it => lang==="ja" ? it.name_en : it.name_ja;
+const catOf  = it => lang==="ja" ? (it.category_ja||it.category_en) : (it.category_en||it.category_ja);
+const chosen = () => items.filter(it => (qty[it.id]||0) > 0);
+
+function setLang(l){
+  lang = l;
+  try{ localStorage.setItem("gt_lang", l); }catch(e){}
+  document.documentElement.lang = l;
+  $("lang-en").setAttribute("aria-pressed", String(l==="en"));
+  $("lang-ja").setAttribute("aria-pressed", String(l==="ja"));
+  $("brandlink").href = l==="ja" ? "../ja/support.html" : "../support.html";
+  document.title = S[l].title + " · Greentopia";
+  document.querySelectorAll("[data-t]").forEach(n => { const v = S[l][n.dataset.t]; if(typeof v==="string") n.textContent = v; });
+  $("f-site").placeholder = S[l].changedPh;
+  renderAll();
+}
+$("lang-en").onclick = () => setLang("en");
+$("lang-ja").onclick = () => setLang("ja");
+
+function renderCatalog(){
+  const box = $("catalog"); box.innerHTML = "";
+  let cat = null, sec = null;
+  items.forEach(it => {
+    const key = it.category_en + "|" + it.category_ja;
+    if(key !== cat){ cat = key; sec = document.createElement("div"); sec.className = "cat";
+      sec.innerHTML = "<h2>"+esc(catOf(it))+"</h2>"; box.appendChild(sec); }
+    const n = qty[it.id]||0, out = it.qty <= 0;
+    const row = document.createElement("div");
+    row.className = "item" + (out ? " out" : "") + (n>0 ? " picked" : "");
+    row.innerHTML = '<div class="nm"><div class="main">'+esc(nameOf(it))+(it.indoor_only?'<span class="star" aria-hidden="true">*</span>':'')+'</div>'
+      + (altOf(it) ? '<div class="alt">'+esc(altOf(it))+'</div>' : '')
+      + '<div class="avail">'+(out ? "" : esc(S[lang].available(it.qty)))+'</div></div>'
+      + (out ? '<span class="soldout">'+esc(S[lang].soldOut)+'</span>'
+             : '<div class="stepper"><button type="button" aria-label="−" data-d="-1">−</button><output aria-live="polite">'+n+'</output><button type="button" aria-label="+" data-d="1">+</button></div>');
+    if(!out){
+      const [minus, plus] = row.querySelectorAll("button");
+      minus.disabled = n<=0; plus.disabled = n>=it.qty;
+      const label = nameOf(it);
+      minus.setAttribute("aria-label", (lang==="ja"?"減らす：":"Fewer ")+label);
+      plus.setAttribute("aria-label", (lang==="ja"?"増やす：":"More ")+label);
+      row.querySelectorAll("button").forEach(b => b.onclick = () => {
+        qty[it.id] = Math.max(0, Math.min(it.qty, (qty[it.id]||0) + Number(b.dataset.d)));
+        changedNote = null; renderAll();
+        const again = document.querySelector('[data-id="'+it.id+'"] button[data-d="'+b.dataset.d+'"]');
+        if(again && !again.disabled) again.focus();
+      });
+    }
+    row.dataset.id = it.id;
+    sec.appendChild(row);
+  });
+  const anyIndoor = items.some(it => it.indoor_only);
+  $("legend").hidden = !anyIndoor; $("legend").textContent = S[lang].legend;
+}
+
+function renderSummary(){
+  const list = chosen();
+  $("summary").innerHTML = list.map(it => "<li><span>"+esc(nameOf(it))+"</span><b>× "+qty[it.id]+"</b></li>").join("");
+  $("summary-empty").hidden = list.length > 0;
+  const total = list.reduce((a,it) => a + qty[it.id], 0);
+  $("bar").hidden = total === 0 || !$("view-done").hidden;
+  $("bar-count").textContent = S[lang].count(total);
+}
+
+function renderChanged(){
+  const b = $("changed");
+  if(!changedNote){ b.hidden = true; return; }
+  const byId = {}; items.forEach(it => byId[it.id] = it);
+  b.innerHTML = esc(S[lang].changedHead) + "<ul>" + changedNote.map(c => {
+    const it = byId[c.id]; const nm = it ? nameOf(it) : c.id;
+    return "<li>"+esc(S[lang].changedLine(nm, c.requested, c.available))+"</li>";
+  }).join("") + "</ul>" + esc(S[lang].changedTail);
+  b.hidden = false;
+}
+
+function renderDone(){
+  if(!lastOrder) return;
+  $("done-id").textContent = lastOrder.id;
+  $("done-text").textContent = lastOrder.emailed ? S[lang].doneEmail : S[lang].doneOther;
+  const byId = {}; lastOrder.items.forEach(it => byId[it.id] = it);
+  $("done-summary").innerHTML = lastOrder.lines.map(l => "<li><span>"+esc(nameOf(byId[l.id]))+"</span><b>× "+l.qty+"</b></li>").join("");
+}
+
+function renderAll(){ renderCatalog(); renderSummary(); renderChanged(); renderDone(); if(!$("load-error").hidden) showLoadError(); }
+
+function showLoadError(){
+  const b = $("load-error"); b.innerHTML = S[lang].loadFail; b.hidden = false;
+  const r = $("retry"); if(r) r.onclick = e => { e.preventDefault(); load(); };
+}
+
+function applyStock(list){
+  items = (Array.isArray(list) ? list : []).filter(it => it && it.id);
+  items.forEach(it => { it.qty = Math.max(0, Math.floor(Number(it.qty)||0)); if((qty[it.id]||0) > it.qty) qty[it.id] = it.qty; });
+  Object.keys(qty).forEach(id => { if(!items.some(it => it.id===id)) delete qty[id]; });
+}
+
+async function load(){
+  $("loading").hidden = false; $("load-error").hidden = true;
+  try{
+    if(ENDPOINT.indexOf("http") !== 0) throw new Error("no endpoint");
+    const r = await fetch(ENDPOINT, {cache:"no-store"});
+    const data = await r.json();
+    if(!data.ok) throw new Error("bad response");
+    applyStock(data.items);
+    $("loading").hidden = true; $("form").hidden = false;
+    renderAll();
+  }catch(e){
+    $("loading").hidden = true; showLoadError();
+  }
+}
+
+document.querySelectorAll('input[name="site_changed"]').forEach(r => r.onchange = () => {
+  const c = document.querySelector('input[name="site_changed"]:checked');
+  $("f-site").hidden = !c || c.value !== "yes";
+});
+$("bar-go").onclick = () => { $("form").scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(() => $("f-name").focus({preventScroll:true}), 400); };
+
+function fail(msg, html){
+  const b = $("send-error"); if(html) b.innerHTML = msg; else b.textContent = msg; b.hidden = false;
+  b.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("send-error").hidden = true;
+  const list = chosen();
+  const name = $("f-name").value.trim(), contact = $("f-contact").value.trim();
+  if(!list.length) return fail(S[lang].needItems);
+  if(!name){ $("f-name").focus(); return fail(S[lang].needName); }
+  if(!contact){ $("f-contact").focus(); return fail(S[lang].needContact); }
+  const sc = (document.querySelector('input[name="site_changed"]:checked')||{}).value || "";
+  const payload = {
+    name, contact, lang,
+    site_changed: sc, site_change_details: sc==="yes" ? $("f-site").value.trim() : "",
+    note: $("f-note").value.trim(), website: $("f-website").value,
+    items: list.map(it => ({id: it.id, qty: qty[it.id]}))
+  };
+  const btn = $("send"); btn.disabled = true; btn.textContent = S[lang].sending;
+  try{
+    const r = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+    const data = await r.json();
+    if(data.ok){
+      lastOrder = {id: data.order_id, emailed: !!data.emailed, lines: payload.items, items: list.map(it => Object.assign({}, it))};
+      qty = {}; changedNote = null;
+      $("view-order").hidden = true; $("view-done").hidden = false; $("bar").hidden = true;
+      renderDone(); window.scrollTo({top:0});
+    } else if(data.error === "stock_changed"){
+      changedNote = data.changes || [];
+      applyStock(data.items);
+      renderAll();
+      $("catalog-card").scrollIntoView({behavior:"smooth", block:"start"});
+    } else if(data.error === "busy"){
+      fail(S[lang].busy);
+    } else if(data.error === "missing_fields"){
+      fail(S[lang].needContact);
+    } else {
+      fail(S[lang].sendFail, true);
+    }
+  }catch(err){
+    fail(S[lang].sendFail, true);
+  }finally{
+    btn.disabled = false; btn.textContent = S[lang].send;
+  }
+};
+
+$("again").onclick = () => {
+  lastOrder = null;
+  $("view-done").hidden = true; $("view-order").hidden = false;
+  $("f-note").value = ""; $("f-site").value = "";
+  document.querySelectorAll('input[name="site_changed"]').forEach(r => r.checked = false); $("f-site").hidden = true;
+  window.scrollTo({top:0}); load();
+};
+
+setLang(lang);
+load();
+</script>
+</body>
+</html>
